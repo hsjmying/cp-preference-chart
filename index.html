@@ -358,23 +358,6 @@ input[type="text"] {
   display: block;
 }
 
-
-/* 모바일 레이아웃 */
-@media (max-width: 768px) {
-  .app {
-    display: grid;
-    grid-template-columns: 1fr;
-    grid-template-rows: auto minmax(55vh, 1fr) auto;
-    height: auto;
-    min-height: calc(100vh - 60px);
-  }
-
-  .workspace {
-    min-height: 55vh;
-    width: 100%;
-  }
-}
-
 .character.mobile-selected {
   border: 2px solid #6c63ff;
   background: #eeeeff;
@@ -400,37 +383,6 @@ input[type="text"] {
     display: block;
   }
 }
-
-
-/* 모바일 접이식 패널 */
-.mobile-panel-toggle {
-  display: none;
-}
-
-.mobile-panel-content {
-  display: block;
-}
-
-@media (max-width: 768px) {
-  .mobile-panel-toggle {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    cursor: pointer;
-    padding: 12px;
-    margin: 0;
-    background: #f3f3f3;
-    border-radius: 8px;
-  }
-
-  .mobile-panel-content {
-    display: none;
-    padding-top: 12px;
-  }
-
-  .mobile-panel-content.open {
-    display: block;
-  }
   .sidebar,
   .inspector {
     max-height: none;
@@ -448,6 +400,97 @@ input[type="text"] {
     max-height: 60vh;
     overflow-y: auto;
   }
+
+  /* 모바일 탭 메뉴 */
+.mobile-tabs {
+  display: none;
+}
+
+.mobile-tab-panel {
+  display: block;
+}
+
+@media (max-width: 768px) {
+  .mobile-tabs {
+    display: flex;
+    gap: 6px;
+    padding: 8px;
+    background: white;
+    border-bottom: 1px solid #ddd;
+  }
+
+  .mobile-tabs button {
+    flex: 1;
+    padding: 10px 4px;
+    font-size: 14px;
+  }
+
+  .mobile-tab-panel {
+    display: none;
+  }
+
+  .mobile-tab-panel.active {
+    display: block;
+  }
+}
+
+@media (max-width: 768px) {
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - 60px);
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .mobile-tabs {
+    flex: 0 0 auto;
+  }
+
+  .workspace {
+    order: 1;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+  }
+
+  .sidebar,
+  .inspector {
+    order: 2;
+    display: none;
+    flex: 0 0 35%;
+    min-height: 0;
+    max-height: 35%;
+    overflow-y: auto;
+    padding: 12px;
+    border: none;
+    border-top: 1px solid #ddd;
+  }
+
+  .mobile-tab-panel {
+    display: none;
+  }
+
+  .mobile-tab-panel.active {
+    display: block;
+  }
+
+  .toolbar {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 10;
+  }
+}
+
+.mobile-tabs button.active {
+  background: #6c63ff;
+  color: white;
+}
+
+.mobile-tabs button:not(.active) {
+  background: #e9e9ec;
+  color: #333;
 }
 
 
@@ -468,14 +511,16 @@ input[type="text"] {
 
 <div class="app">
 
+<nav class="mobile-tabs">
+  <button onclick="switchMobileTab('character')">캐릭터</button>
+  <button onclick="switchMobileTab('canvas')">캔버스</button>
+  <button onclick="switchMobileTab('relationship')">관계 설정</button>
+</nav>
+
   
 <aside class="sidebar">
-  <h2 class="mobile-panel-toggle" onclick="toggleMobilePanel('characterPanel')">
-    캐릭터 선택
-    <span id="characterPanelArrow">▼</span>
-  </h2>
 
-  <div id="characterPanel" class="mobile-panel-content">
+  <div id="characterPanel" class="mobile-tab-panel">
     <p class="hint desktop-hint">캐릭터를 캔버스로 드래그하세요.</p>
     <p class="hint mobile-hint">캐릭터를 선택한 후 캔버스를 터치하세요.</p>
 
@@ -548,12 +593,8 @@ input[type="text"] {
   </main>
 
   <aside class="inspector">
-    <h2 class="mobile-panel-toggle" onclick="toggleMobilePanel('relationshipContent')">
-      관계 설정
-      <span id="relationshipContentArrow">▼</span>
-    </h2>
 
-    <div id="relationshipContent" class="mobile-panel-content">
+    <div id="relationshipContent" class="mobile-tab-panel">
       <div class="panel-section">
         <p class="hint" id="selectionHint">
           캐릭터 두 명을 차례대로 클릭하면 관계를 설정할 수 있습니다.
@@ -1705,6 +1746,43 @@ function toggleMobilePanel(panelId) {
   }
 }
 
+function switchMobileTab(tab) {
+  const sidebar = document.querySelector(".sidebar");
+  const inspector = document.querySelector(".inspector");
+
+  const characterPanel = document.getElementById("characterPanel");
+  const relationshipPanel = document.getElementById("relationshipContent");
+
+  const buttons = document.querySelectorAll(".mobile-tabs button");
+
+  if (window.innerWidth > 768) {
+    sidebar.style.display = "";
+    inspector.style.display = "";
+    characterPanel.classList.remove("active");
+    relationshipPanel.classList.remove("active");
+    buttons.forEach(button => button.classList.remove("active"));
+    return;
+  }
+
+  sidebar.style.display = tab === "character" ? "block" : "none";
+  inspector.style.display = tab === "relationship" ? "block" : "none";
+
+  characterPanel.classList.toggle("active", tab === "character");
+  relationshipPanel.classList.toggle("active", tab === "relationship");
+
+  buttons.forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.textContent.trim() ===
+        (tab === "character" ? "캐릭터" :
+         tab === "canvas" ? "캔버스" : "관계 설정")
+    );
+  });
+}
+
+if (window.innerWidth <= 768) {
+  switchMobileTab("canvas");
+}
 
 </script>
 </body>
