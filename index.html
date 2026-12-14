@@ -674,7 +674,10 @@ filteredCharacters.forEach(character => {
       e.dataTransfer.setData("characterId", character.id);
     });
 
-    item.addEventListener("click", () => {
+    item.addEventListener("click", e => {
+      e.preventDefault();
+      e.stopPropagation();
+
       mobileSelectedCharacterId = character.id;
 
       document.querySelectorAll(".character").forEach(el => {
@@ -682,6 +685,8 @@ filteredCharacters.forEach(character => {
       });
 
       item.classList.add("mobile-selected");
+
+      console.log("선택된 캐릭터:", character.name);
     });
 
     list.appendChild(item);
