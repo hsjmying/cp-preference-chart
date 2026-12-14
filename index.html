@@ -369,22 +369,6 @@ input[type="text"] {
     min-height: calc(100vh - 60px);
   }
 
-  .sidebar {
-    max-height: 35vh;
-    overflow-y: auto;
-  }
-
-  .inspector {
-    max-height: none;
-    overflow-y: visible;
-  }
-
-  .inspector {
-    min-height: 200px;
-    border-left: none;
-    border-top: 1px solid #ddd;
-  }
-
   .workspace {
     min-height: 55vh;
     width: 100%;
@@ -418,6 +402,56 @@ input[type="text"] {
 }
 
 
+/* 모바일 접이식 패널 */
+.mobile-panel-toggle {
+  display: none;
+}
+
+.mobile-panel-content {
+  display: block;
+}
+
+@media (max-width: 768px) {
+  .mobile-panel-toggle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    padding: 12px;
+    margin: 0;
+    background: #f3f3f3;
+    border-radius: 8px;
+  }
+
+  .mobile-panel-content {
+    display: none;
+    padding-top: 12px;
+  }
+
+  .mobile-panel-content.open {
+    display: block;
+  }
+  .sidebar,
+  .inspector {
+    max-height: none;
+    min-height: 0;
+    overflow: visible;
+    border: none;
+    border-top: 1px solid #ddd;
+  }
+
+  .sidebar {
+    border-top: none;
+  }
+
+  .mobile-panel-content {
+    max-height: 60vh;
+    overflow-y: auto;
+  }
+}
+
+
+
 </style>
 </head>
 
@@ -434,11 +468,17 @@ input[type="text"] {
 
 <div class="app">
 
-  <aside class="sidebar">
-    <h2>캐릭터 목록</h2>
+  
+<aside class="sidebar">
+  <h2 class="mobile-panel-toggle" onclick="toggleMobilePanel('characterPanel')">
+    캐릭터 선택
+    <span id="characterPanelArrow">▼</span>
+  </h2>
+
+  <div id="characterPanel" class="mobile-panel-content">
     <p class="hint desktop-hint">캐릭터를 캔버스로 드래그하세요.</p>
     <p class="hint mobile-hint">캐릭터를 선택한 후 캔버스를 터치하세요.</p>
-  
+
     <input
       type="text"
       id="characterSearch"
@@ -457,26 +497,34 @@ input[type="text"] {
         type="file"
         id="newImage"
         accept="image/*"
-   > 
+      >
 
-   <div id="imagePreview" style="display:none; margin-top:10px;">
-     <div class="avatar">
-       <img id="previewImg">
-     </div>
-    <button
-      type="button"
-      class="secondary"
-      style="width:100%; margin-top:6px;"
-      onclick="removeSelectedImage()"
-    >
-      이미지 삭제
-    </button>
-  </div>
+      <div id="imagePreview" style="display:none; margin-top:10px;">
+        <div class="avatar">
+          <img id="previewImg">
+        </div>
 
+        <button
+          type="button"
+          class="secondary"
+          style="width:100%; margin-top:6px;"
+          onclick="removeSelectedImage()"
+        >
+          이미지 삭제
+        </button>
+      </div>
 
-   <button class="secondary" style="width:100%; margin-top:12px;" onclick="addCharacter()">추가하기</button>
+      <button
+        class="secondary"
+        style="width:100%; margin-top:12px;"
+        onclick="addCharacter()"
+      >
+        추가하기
+      </button>
     </div>
-  </aside>
+  </div>
+</aside>
+
 
   <main class="workspace" id="workspace">
     <div class="canvas-viewport" id="canvasViewport">
@@ -1634,6 +1682,23 @@ canvasViewport.addEventListener("wheel", e => {
 
   updateCanvasPosition();
 }, { passive: false });
+
+
+function toggleMobilePanel(panelId) {
+  if (window.innerWidth > 768) return;
+
+  const panel = document.getElementById(panelId);
+  const arrow = document.getElementById(panelId + "Arrow");
+
+  panel.classList.toggle("open");
+
+  if (panel.classList.contains("open")) {
+    arrow.textContent = "▲";
+  } else {
+    arrow.textContent = "▼";
+  }
+}
+
 
 </script>
 </body>
