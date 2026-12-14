@@ -47,12 +47,15 @@ button.danger { background: #d94b4b; }
   display: grid;
   grid-template-columns: 220px 1fr 290px;
   height: calc(100vh - 60px);
+  min-height: 0;
 }
 
 .sidebar, .inspector {
   background: white;
   padding: 18px;
   overflow-y: auto;
+  min-height: 0;
+  box-sizing: border-box;
 }
 
 .sidebar { border-right: 1px solid #ddd; }
@@ -374,7 +377,7 @@ input[type="text"] {
 }
 
 /* 모바일 안내 */
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
   .desktop-hint {
     display: none;
   }
@@ -410,7 +413,7 @@ input[type="text"] {
   display: block;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
   .mobile-tabs {
     display: flex;
     gap: 6px;
@@ -434,7 +437,7 @@ input[type="text"] {
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
   .app {
     display: flex;
     flex-direction: column;
@@ -504,7 +507,7 @@ input[type="text"] {
 }
 
 /* 모바일 상단 헤더 정리 */
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
   header {
     height: auto;
     min-height: 60px;
@@ -531,6 +534,27 @@ input[type="text"] {
     padding: 10px 4px;
     font-size: 12px;
     white-space: nowrap;
+  }
+}
+
+@media (min-width: 769px) {
+  .sidebar {
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  #characterPanel {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .character-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    align-content: start;
   }
 }
 
@@ -846,7 +870,7 @@ filteredCharacters.forEach(character => {
     });
 
     item.addEventListener("click", e => {
-      if (window.matchMedia("(max-width: 768px)").matches) {
+      if (window.matchMedia("(max-width: 1024px)").matches) {
         e.preventDefault();
         e.stopPropagation();
 
@@ -1854,7 +1878,21 @@ if (window.innerWidth <= 768) {
   switchMobileTab("canvas");
 }
 
+
+
+// 추가할 캐릭들 리스트
+// 실향객, 우별, 월연, 현전, 베르타, 옵시디언, 오팔, 불훔자, 미착, 
+
+// 이스터에그
+// 아집 미착 아삿 연결 시 4.7 마지막 장면
+// 경류 백주 연결 시 경류 동임 마지막 장면
+// 더르타 리고스 연결 시 누가 발언권을 줬지 선배
+
+// 고쳐야 할 점들
+// 태블릿에서는 컴퓨터처럼 작동해서 사용 불가
+
 </script>
 </body>
 </html>
 
+  
