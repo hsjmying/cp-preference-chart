@@ -1606,6 +1606,18 @@ function exportPNG() {
 
       clonedDoc.querySelectorAll(".node.selected").forEach(node => {
         node.classList.remove("selected");
+        const watermark = clonedDoc.createElement("div");
+        watermark.textContent = "@relying0803";
+        watermark.style.position = "absolute";
+        watermark.style.right = "12px";
+        watermark.style.bottom = "12px";
+        watermark.style.fontSize = "13px";
+        watermark.style.color = "#999";
+        watermark.style.opacity = "0.7";
+        watermark.style.fontFamily = "Arial, sans-serif";
+        watermark.style.pointerEvents = "none";
+        
+        clonedCanvas.appendChild(watermark);
       });
     }
   }).then(result => {
