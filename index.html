@@ -365,8 +365,14 @@ input[type="text"] {
 
   .sidebar,
   .inspector {
-    max-height: 40vh;
-    overflow-y: auto;
+    max-height: none;
+    overflow-y: visible;
+  }
+
+  .inspector {
+    min-height: 200px;
+    border-left: none;
+    border-top: 1px solid #ddd;
   }
 
   .workspace {
@@ -383,6 +389,22 @@ input[type="text"] {
 
 #canvasViewport {
   touch-action: none;
+}
+
+/* 기본: 데스크톱 안내 */
+.mobile-hint {
+  display: none;
+}
+
+/* 모바일 안내 */
+@media (max-width: 768px) {
+  .desktop-hint {
+    display: none;
+  }
+
+  .mobile-hint {
+    display: block;
+  }
 }
 
 
@@ -405,9 +427,8 @@ input[type="text"] {
   <aside class="sidebar">
     <h2>캐릭터 목록</h2>
     <p class="hint">캐릭터를 캔버스로 드래그하세요.</p>
-    <h2>캐릭터 목록</h2>
-    <p class="hint">캐릭터를 캔버스로 드래그하세요.</p>
-
+    <p class="hint mobile-hint">캐릭터를 선택한 후 캔버스를 터치하세요.</p>
+  
     <input
       type="text"
       id="characterSearch"
