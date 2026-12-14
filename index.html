@@ -479,7 +479,17 @@ input[type="text"] {
     position: absolute;
     top: 8px;
     right: 8px;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    width: fit-content;
+    padding: 6px;
     z-index: 10;
+  }
+
+  .toolbar button {
+    width: auto;
+    flex: 0 0 auto;
   }
 }
 
@@ -491,6 +501,37 @@ input[type="text"] {
 .mobile-tabs button:not(.active) {
   background: #e9e9ec;
   color: #333;
+}
+
+/* 모바일 상단 헤더 정리 */
+@media (max-width: 768px) {
+  header {
+    height: auto;
+    min-height: 60px;
+    padding: 10px 12px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  header h1 {
+    font-size: 16px;
+    text-align: center;
+  }
+
+  header > div {
+    display: flex;
+    gap: 6px;
+    width: 100%;
+  }
+
+  header button {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 4px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
 }
 
 
@@ -604,7 +645,6 @@ input[type="text"] {
       <div id="relationshipPanel"></div>
 
       <div class="panel-section" style="margin-top:30px">
-        <h2>관계 유형</h2>
         <div class="legend" id="legend"></div>
       </div>
     </div>
@@ -738,6 +778,7 @@ let characters = [
 let nodes = [];
 let relationships = [];
 let selected = [];
+let mobileSelectedCharacterId = null;
 let nextId = 100;
 let relationshipTab = "directed";
 
@@ -1078,6 +1119,20 @@ function selectNode(id) {
 
   render();
 }
+
+canvasViewport.addEventListener("click", e => {
+  // 캐릭터 초상화를 클릭한 경우는 제외
+  if (e.target.closest(".node")) return;
+
+  // 선택된 캐릭터가 없으면 종료
+  if (selected.length === 0) return;
+
+  // 선택 초기화
+  selected = [];
+  relationshipTab = null;
+
+  render();
+});
 
 function clearSelection() {
   selected = [];
@@ -1548,6 +1603,10 @@ function exportPNG() {
       clonedCanvas.style.left = "0px";
       clonedCanvas.style.top = "0px";
       clonedCanvas.style.transform = "none";
+
+      clonedDoc.querySelectorAll(".node.selected").forEach(node => {
+        node.classList.remove("selected");
+      });
     }
   }).then(result => {
     const link = document.createElement("a");
@@ -1605,7 +1664,6 @@ window.addEventListener("load", () => {
 
 canvasViewport.addEventListener("mousedown", e => {
   if (e.target.closest(".node")) return;
-  console.log("캔버스 클릭 감지:", e.target);
 
   isPanning = true;
   panStartX = e.clientX - canvasOffsetX;
