@@ -377,7 +377,7 @@ input[type="text"] {
 }
 
 /* 모바일 안내 */
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (hover: none) and (pointer: coarse) {
   .desktop-hint {
     display: none;
   }
@@ -413,7 +413,7 @@ input[type="text"] {
   display: block;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1024px) , (hover: none) and (pointer: coarse) {
   .mobile-tabs {
     display: flex;
     gap: 6px;
@@ -437,7 +437,7 @@ input[type="text"] {
   }
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (hover: none) and (pointer: coarse) {
   .app {
     display: flex;
     flex-direction: column;
@@ -507,7 +507,7 @@ input[type="text"] {
 }
 
 /* 모바일 상단 헤더 정리 */
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (hover: none) and (pointer: coarse)  {
   header {
     height: auto;
     min-height: 60px;
@@ -870,7 +870,7 @@ filteredCharacters.forEach(character => {
     });
 
     item.addEventListener("click", e => {
-      if (window.matchMedia("(max-width: 1024px)").matches) {
+      if (window.matchMedia("(max-width: 1024px), (hover: none) and (pointer: coarse)").matches) {
         e.preventDefault();
         e.stopPropagation();
 
@@ -1890,6 +1890,7 @@ if (window.innerWidth <= 768) {
 
 // 고쳐야 할 점들
 // 태블릿에서는 컴퓨터처럼 작동해서 사용 불가
+// 사진 추가할 떄 원을 본인이 맞춰서 등록하는 기능
 
 </script>
 </body>
