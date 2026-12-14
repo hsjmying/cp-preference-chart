@@ -352,6 +352,30 @@ input[type="text"] {
   display: block;
 }
 
+
+/* 모바일 레이아웃 */
+@media (max-width: 768px) {
+  .app {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(55vh, 1fr) auto;
+    height: auto;
+    min-height: calc(100vh - 60px);
+  }
+
+  .sidebar,
+  .inspector {
+    max-height: 40vh;
+    overflow-y: auto;
+  }
+
+  .workspace {
+    min-height: 55vh;
+    width: 100%;
+  }
+}
+
+
 </style>
 </head>
 
