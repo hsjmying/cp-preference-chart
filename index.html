@@ -548,18 +548,24 @@ input[type="text"] {
   </main>
 
   <aside class="inspector">
-    <div class="panel-section">
-      <h2>관계 설정</h2>
-      <p class="hint" id="selectionHint">
-        캐릭터 두 명을 차례대로 클릭하면 관계를 설정할 수 있습니다.
-      </p>
-    </div>
+    <h2 class="mobile-panel-toggle" onclick="toggleMobilePanel('relationshipContent')">
+      관계 설정
+      <span id="relationshipContentArrow">▼</span>
+    </h2>
 
-    <div id="relationshipPanel"></div>
+    <div id="relationshipContent" class="mobile-panel-content">
+      <div class="panel-section">
+        <p class="hint" id="selectionHint">
+          캐릭터 두 명을 차례대로 클릭하면 관계를 설정할 수 있습니다.
+        </p>
+      </div>
 
-    <div class="panel-section" style="margin-top:30px">
-      <h2>관계 유형</h2>
-      <div class="legend" id="legend"></div>
+      <div id="relationshipPanel"></div>
+
+      <div class="panel-section" style="margin-top:30px">
+        <h2>관계 유형</h2>
+        <div class="legend" id="legend"></div>
+      </div>
     </div>
   </aside>
 
