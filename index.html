@@ -270,9 +270,15 @@ input[type="text"] {
 }
 
 @media(max-width: 850px) {
-  .app { grid-template-columns: 150px 1fr; }
-  .inspector { display: none; }
+  .app { 
+    grid-template-columns: 150px 1fr;
+  }
+
+  .inspector {
+    display: block;
+  }
 }
+
 .relationship-tabs {
   display: flex;
   gap: 8px;
@@ -363,7 +369,11 @@ input[type="text"] {
     min-height: calc(100vh - 60px);
   }
 
-  .sidebar,
+  .sidebar {
+    max-height: 35vh;
+    overflow-y: auto;
+  }
+
   .inspector {
     max-height: none;
     overflow-y: visible;
@@ -426,7 +436,7 @@ input[type="text"] {
 
   <aside class="sidebar">
     <h2>캐릭터 목록</h2>
-    <p class="hint">캐릭터를 캔버스로 드래그하세요.</p>
+    <p class="hint desktop-hint">캐릭터를 캔버스로 드래그하세요.</p>
     <p class="hint mobile-hint">캐릭터를 선택한 후 캔버스를 터치하세요.</p>
   
     <input
@@ -700,18 +710,18 @@ filteredCharacters.forEach(character => {
     });
 
     item.addEventListener("click", e => {
-      e.preventDefault();
-      e.stopPropagation();
+      if (window.matchMedia("(hover: none) and (pointer: coarse)").matches) {
+        e.preventDefault();
+        e.stopPropagation();
 
-      mobileSelectedCharacterId = character.id;
+        mobileSelectedCharacterId = character.id;
 
-      document.querySelectorAll(".character").forEach(el => {
-        el.classList.remove("mobile-selected");
-      });
+        document.querySelectorAll(".character").forEach(el => {
+          el.classList.remove("mobile-selected");
+        });
 
-      item.classList.add("mobile-selected");
-
-      console.log("선택된 캐릭터:", character.name);
+        item.classList.add("mobile-selected");
+      }
     });
 
     list.appendChild(item);
