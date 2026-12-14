@@ -375,6 +375,12 @@ input[type="text"] {
   }
 }
 
+.character.mobile-selected {
+  border: 2px solid #6c63ff;
+  background: #eeeeff;
+  border-radius: 8px;
+}
+
 
 </style>
 </head>
@@ -668,6 +674,16 @@ filteredCharacters.forEach(character => {
       e.dataTransfer.setData("characterId", character.id);
     });
 
+    item.addEventListener("click", () => {
+      mobileSelectedCharacterId = character.id;
+
+      document.querySelectorAll(".character").forEach(el => {
+        el.classList.remove("mobile-selected");
+      });
+
+      item.classList.add("mobile-selected");
+    });
+
     list.appendChild(item);
   });
 }
@@ -764,6 +780,44 @@ workspace.addEventListener("drop", e => {
     characterId: character.id,
     x: x,
     y: y
+  });
+
+  render();
+});
+
+workspace.addEventListener("click", e => {
+  if (!mobileSelectedCharacterId) return;
+
+  // 캐릭터 목록이나 조작 패널 클릭은 무시
+  if (e.target.closest(".node")) return;
+
+  const character = characters.find(
+    c => c.id === mobileSelectedCharacterId
+  );
+
+  if (!character) return;
+
+  const rect = canvas.getBoundingClientRect();
+
+  const x = (e.clientX - rect.left) / canvasScale;
+  const y = (e.clientY - rect.top) / canvasScale;
+
+  if (
+    x < 0 || x > canvas.offsetWidth ||
+    y < 0 || y > canvas.offsetHeight
+  ) return;
+
+  nodes.push({
+    id: "n" + nextId++,
+    characterId: character.id,
+    x,
+    y
+  });
+
+  mobileSelectedCharacterId = null;
+
+  document.querySelectorAll(".character").forEach(el => {
+    el.classList.remove("mobile-selected");
   });
 
   render();
