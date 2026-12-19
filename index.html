@@ -1027,18 +1027,16 @@ filteredCharacters.forEach(character => {
     });
 
     item.addEventListener("click", e => {
-      if (window.matchMedia("(max-width: 1024px), (hover: none) and (pointer: coarse)").matches) {
-        e.preventDefault();
-        e.stopPropagation();
+      e.preventDefault();
+      e.stopPropagation();
 
-        mobileSelectedCharacterId = character.id;
+      mobileSelectedCharacterId = character.id;
 
-        document.querySelectorAll(".character").forEach(el => {
-          el.classList.remove("mobile-selected");
-        });
+      document.querySelectorAll(".character").forEach(el => {
+        el.classList.remove("mobile-selected");
+      });
 
-        item.classList.add("mobile-selected");
-      }
+      item.classList.add("mobile-selected");
     });
 
     list.appendChild(item);
