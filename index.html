@@ -115,6 +115,7 @@ h2 {
   position: absolute;
   inset: 0;
   overflow: hidden;
+  touch-action: none;
 }
 
 #canvas {
@@ -377,7 +378,7 @@ input[type="text"] {
 }
 
 /* 모바일 안내 */
-@media (max-width: 1024px), (hover: none) and (pointer: coarse) {
+@media (max-width: 768px) {
   .desktop-hint {
     display: none;
   }
@@ -413,7 +414,7 @@ input[type="text"] {
   display: block;
 }
 
-@media (max-width: 1024px) , (hover: none) and (pointer: coarse) {
+@media (max-width: 768px) {
   .mobile-tabs {
     display: flex;
     gap: 6px;
@@ -437,7 +438,7 @@ input[type="text"] {
   }
 }
 
-@media (max-width: 1024px), (hover: none) and (pointer: coarse) {
+@media (max-width: 768px) {
   .app {
     display: flex;
     flex-direction: column;
@@ -507,7 +508,7 @@ input[type="text"] {
 }
 
 /* 모바일 상단 헤더 정리 */
-@media (max-width: 1024px), (hover: none) and (pointer: coarse)  {
+@media (max-width: 768px) {
   header {
     height: auto;
     min-height: 60px;
@@ -558,6 +559,91 @@ input[type="text"] {
   }
 }
 
+.multi-select {
+  position: relative;
+  margin-bottom: 12px;
+}
+
+.multi-select-button {
+  width: 100%;
+  padding: 9px 12px;
+  background: white;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.multi-select-options {
+  display: none;
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  width: 100%;
+  max-height: 180px;
+  overflow-y: auto;
+  background: white;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  padding: 8px;
+  box-sizing: border-box;
+  z-index: 100;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+}
+
+.multi-select.open .multi-select-options {
+  display: block;
+}
+
+.multi-select-options label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 3px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.multi-select-button {
+  min-height: 38px;
+  text-align: left;
+  overflow: hidden;
+}
+
+.multi-select-button span:first-child {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.multi-select-button span:last-child {
+  flex-shrink: 0;
+  margin-left: 8px;
+}
+
+#regionSelect .multi-select-button {
+  color: #222 !important;
+  background: #fff !important;
+  font-size: 14px !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  -webkit-text-fill-color: #222 !important;
+}
+
+#factionSelect .multi-select-button {
+  color: #222 !important;
+  background: #fff !important;
+  font-size: 14px !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  -webkit-text-fill-color: #222 !important;
+}
+
 
 
 </style>
@@ -595,6 +681,26 @@ input[type="text"] {
       placeholder="캐릭터 이름 검색..."
       oninput="renderLibrary()"
     >
+
+    <div class="filter-section">
+      <h3>지역</h3>
+      <div class="multi-select" id="regionSelect">
+        <button type="button" class="multi-select-button">
+          지역 선택
+          <span>▼</span>
+        </button>
+        <div class="multi-select-options" id="regionFilters"></div>
+      </div>
+
+      <h3>파벌</h3>
+      <div class="multi-select" id="factionSelect">
+        <button type="button" class="multi-select-button">
+          파벌 선택
+          <span>▼</span>
+        </button>
+        <div class="multi-select-options" id="factionFilters"></div>
+      </div>
+    </div>
 
     <div class="character-list" id="characterList"></div>
 
@@ -792,12 +898,44 @@ let characters = [
   { name: "아하", image: "images/aha.png" },
   { name: "아삿 프라마드", image: "images/asat.png" },
   { name: "아집", image: "images/isee.png" },
+  { name: "나힐럭스", image: "images/nihilux.png" },
+  { name: "실향객", image: "images/hearthlorn.png" },
+  { name: "아집", image: "images/isee.png" },
   
 ].map((character, i) => ({
   id: "c" + i,
   name: character.name,
-  image: character.image
+  image: character.image,
+  regions: [],
+  factions: []
 }));
+
+
+
+const regions = [
+  "우주정거장 헤르타",
+  "야릴로-VI",
+  "선주 연맹",
+  "페나코니",
+  "앰포리어스",
+  "이상 낙원",
+  "은하",
+  "이세계"
+];
+
+const factions = [
+  "은하열차",
+  "스텔라론 헌터",
+  "스타피스 컴퍼니",
+  "천궁의 사도",
+  "선주 연맹",
+  "구름 위 오전사",
+  "갤럭시 레인저",
+  "NPC"
+];
+
+let selectedRegions = [];
+let selectedFactions = [];
 
 let nodes = [];
 let relationships = [];
@@ -813,15 +951,34 @@ const nodeArea = document.getElementById("nodes");
 const edgeArea = document.getElementById("edges");
 
 function renderLibrary() {
+  renderFilters();
   const list = document.getElementById("characterList");
   list.innerHTML = "";
 
   const searchInput = document.getElementById("characterSearch");
   const keyword = searchInput.value.trim().toLowerCase();
 
-  const filteredCharacters = characters.filter(character =>
-    character.name.toLowerCase().includes(keyword)
-  );
+  const filteredCharacters = characters
+    .filter(character => {
+      const matchesSearch = character.name
+        .toLowerCase()
+        .includes(keyword);
+
+      const matchesRegion =
+        selectedRegions.length === 0 ||
+        (character.regions || []).some(region =>
+          selectedRegions.includes(region)
+        );
+
+      const matchesFaction =
+        selectedFactions.length === 0 ||
+        (character.factions || []).some(faction =>
+          selectedFactions.includes(faction)
+        );
+
+      return matchesSearch && matchesRegion && matchesFaction;
+    })
+    .sort((a, b) => a.name.localeCompare(b.name, "ko"));
 
 filteredCharacters.forEach(character => {
     const item = document.createElement("div");
@@ -887,6 +1044,110 @@ filteredCharacters.forEach(character => {
     list.appendChild(item);
   });
 }
+
+function renderFilters() {
+  const regionContainer = document.getElementById("regionFilters");
+  const factionContainer = document.getElementById("factionFilters");
+
+  const regionButton = document.querySelector("#regionSelect .multi-select-button");
+  const factionButton = document.querySelector("#factionSelect .multi-select-button");
+
+  regionContainer.innerHTML = "";
+  factionContainer.innerHTML = "";
+
+  // 지역 선택 목록
+  regions.forEach(region => {
+    const label = document.createElement("label");
+
+    label.innerHTML = `
+      <input type="checkbox" value="${region}"
+        ${selectedRegions.includes(region) ? "checked" : ""}>
+      ${region}
+    `;
+
+    label.querySelector("input").addEventListener("change", e => {
+      console.log("체크박스 변경:", region, e.target.checked);
+
+      if (e.target.checked) {
+        selectedRegions = [...selectedRegions, region];
+      } else {
+        selectedRegions = selectedRegions.filter(r => r !== region);
+      }
+
+      console.log("현재 선택 지역:", selectedRegions);
+
+      renderLibrary();
+    });
+    regionContainer.appendChild(label);
+  });
+
+  // 파벌 선택 목록
+  factions.forEach(faction => {
+    const label = document.createElement("label");
+
+    label.innerHTML = `
+      <input type="checkbox" value="${faction}"
+        ${selectedFactions.includes(faction) ? "checked" : ""}>
+      ${faction}
+    `;
+
+    label.querySelector("input").addEventListener("change", e => {
+      if (e.target.checked) {
+        selectedFactions.push(faction);
+      } else {
+        selectedFactions = selectedFactions.filter(f => f !== faction);
+      }
+
+      renderLibrary();
+    });
+
+    factionContainer.appendChild(label);
+  });
+
+  // 선택 항목을 버튼에 표시
+  regionButton.textContent =
+    selectedRegions.length > 0
+      ? selectedRegions.join(", ")
+      : "지역 선택";
+  console.log("선택된 지역:", selectedRegions);
+  console.log("지역 버튼:", regionButton.textContent);
+
+  const arrow1 = document.createElement("span");
+  arrow1.textContent = "▼";
+  regionButton.appendChild(arrow1);
+
+  factionButton.textContent =
+    selectedFactions.length > 0
+      ? selectedFactions.join(", ")
+      : "파벌 선택";
+
+  const arrow2 = document.createElement("span");
+  arrow2.textContent = "▼";
+  factionButton.appendChild(arrow2);
+}
+
+document.querySelectorAll(".multi-select-button").forEach(button => {
+  button.addEventListener("click", () => {
+    const select = button.closest(".multi-select");
+    const isOpen = select.classList.contains("open");
+
+    document.querySelectorAll(".multi-select").forEach(item => {
+      item.classList.remove("open");
+    });
+
+    if (!isOpen) {
+      select.classList.add("open");
+    }
+  });
+});
+
+document.addEventListener("click", e => {
+  if (!e.target.closest(".multi-select")) {
+    document.querySelectorAll(".multi-select").forEach(item => {
+      item.classList.remove("open");
+    });
+  }
+});
 
 document.getElementById("newImage").addEventListener("change", function() {
   const file = this.files[0];
@@ -1666,6 +1927,7 @@ let canvasOffsetY = 0;
 let canvasScale = 1;
 
 let isPanning = false;
+let activePointers = new Set();
 let panStartX = 0;
 let panStartY = 0;
 
@@ -1698,15 +1960,27 @@ window.addEventListener("load", () => {
   render();
 });
 
-canvasViewport.addEventListener("mousedown", e => {
+canvasViewport.addEventListener("pointerdown", e => {
+  activePointers.add(e.pointerId);
+
+  canvasViewport.setPointerCapture(e.pointerId);
+
+  // 두 손가락 이상이면 캔버스 이동 중지
+  if (e.pointerType === "touch" && activePointers.size > 1) {
+    isPanning = false;
+    return;
+  }
+
   if (e.target.closest(".node")) return;
+
+  if (e.button !== 0 && e.pointerType === "mouse") return;
 
   isPanning = true;
   panStartX = e.clientX - canvasOffsetX;
   panStartY = e.clientY - canvasOffsetY;
 });
 
-window.addEventListener("mousemove", e => {
+window.addEventListener("pointermove", e => {
   if (!isPanning) return;
 
   canvasOffsetX = e.clientX - panStartX;
@@ -1715,33 +1989,14 @@ window.addEventListener("mousemove", e => {
   updateCanvasPosition();
 });
 
-window.addEventListener("mouseup", () => {
+window.addEventListener("pointerup", e => {
+  activePointers.delete(e.pointerId);
   isPanning = false;
 });
 
-canvasViewport.addEventListener("touchstart", e => {
-  if (e.touches.length !== 1) return;
-  if (e.target.closest(".node")) return;
-
-  isTouchPanning = true;
-
-  touchStartX = e.touches[0].clientX - canvasOffsetX;
-  touchStartY = e.touches[0].clientY - canvasOffsetY;
-}, { passive: false });
-
-canvasViewport.addEventListener("touchmove", e => {
-  if (e.touches.length !== 1 || !isTouchPanning) return;
-
-  e.preventDefault();
-
-  canvasOffsetX = e.touches[0].clientX - touchStartX;
-  canvasOffsetY = e.touches[0].clientY - touchStartY;
-
-  updateCanvasPosition();
-}, { passive: false });
-
-canvasViewport.addEventListener("touchend", () => {
-  isTouchPanning = false;
+window.addEventListener("pointercancel", e => {
+  activePointers.delete(e.pointerId);
+  isPanning = false;
 });
 
 let lastPinchDistance = 0;
@@ -1881,7 +2136,7 @@ if (window.innerWidth <= 768) {
 
 
 // 추가할 캐릭들 리스트
-// 실향객, 우별, 월연, 현전, 베르타, 옵시디언, 오팔, 불훔자, 미착, 
+// 우별, 월연, 현전, 베르타, 옵시디언, 오팔, 불훔자, 미착, 아우
 
 // 이스터에그
 // 아집 미착 아삿 연결 시 4.7 마지막 장면
