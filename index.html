@@ -101,6 +101,12 @@ h2 {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transform:
+    translate(
+      var(--image-offset-x, 0px),
+      var(--image-offset-y, 0px)
+    )
+    scale(var(--image-scale, 1));
 }
 
 .workspace {
@@ -130,6 +136,18 @@ h2 {
   transform-origin: 0 0;
 }
 
+#backgroundLogo {
+  position: absolute;
+  width: 420px;
+  height: auto;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  opacity: 0.2;
+  pointer-events: none;
+  z-index: 0;
+}
+
 #edges, #nodes {
   position: absolute;
   inset: 0;
@@ -137,10 +155,16 @@ h2 {
   height: 100%;
 }
 
-#edges { pointer-events: none; }
+#edges {
+  pointer-events: none;
+  position: absolute;
+  z-index: 1;
+}
 
 #nodes {
   pointer-events: none;
+  position: absolute;
+  z-index: 2;
 }
 
 .node {
@@ -160,9 +184,9 @@ h2 {
 .node:active { cursor: grabbing; }
 
 .node .avatar {
-  width: 80px;
-  height: 80px;
-  border: 1px solid #1d1d1d;
+  width: 60px;
+  height: 60px;
+  border: 1px solid #b1b1b1;
   box-shadow: 0 2px 8px #0002;
   margin-bottom: 0;
 }
@@ -718,7 +742,50 @@ input[type="text"] {
       <div id="imagePreview" style="display:none; margin-top:10px;">
         <div class="avatar">
           <img id="previewImg">
-        </div>
+          </div>
+          <div style="margin-top:12px;">
+
+            <div style="margin-bottom:12px;">
+              <label style="display:block; margin-bottom:4px;">이미지 확대</label>
+              <input
+                type="range"
+                id="imageScale"
+                min="1"
+                max="3"
+                step="0.05"
+                value="1"
+                style="display:block; width:100%;"
+              >
+            </div>
+
+            <div style="margin-bottom:12px;">
+              <label style="display:block; margin-bottom:4px;">좌우 위치</label>
+              <input
+                type="range"
+                id="imageOffsetX"
+                min="-50"
+                max="50"
+                step="1"
+                value="0"
+                style="display:block; width:100%;"
+              >
+            </div>
+
+           <div>
+
+    <label style="display:block; margin-bottom:4px;">상하 위치</label>
+    <input
+      type="range"
+      id="imageOffsetY"
+      min="-50"
+      max="50"
+      step="1"
+      value="0"
+      style="display:block; width:100%;"
+    >
+  </div>
+
+</div>
 
         <button
           type="button"
@@ -745,6 +812,7 @@ input[type="text"] {
   <main class="workspace" id="workspace">
     <div class="canvas-viewport" id="canvasViewport">
       <div id="canvas">
+        <img id="backgroundLogo" src="images/logo.png" alt="">
         <svg id="edges"></svg>
         <div id="nodes"></div>
         <div id="legend">
@@ -794,120 +862,140 @@ const categories = [
   { name: "지뢰", color: "#292929" }
 ];
 
+
 let characters = [
-  { name: "Mar 7th", image: "images/mar7th.png" },
-  { name: "단항", image: "images/danheng3.png" },
-  { name: "카프카", image: "images/kafka.png" },
-  { name: "블레이드", image: "images/blade.png" },
-  { name: "경류", image: "images/jingliu.png" },
-  { name: "선데이", image: "images/sunday.png" },
-  { name: "로빈", image: "images/robin.png" },
-  { name: "아케론", image: "images/acheron.png" },
-  { name: "반디", image: "images/firefly.png" },
-  { name: "어벤츄린", image: "images/aventurine.png" },
-  { name: "Dr. 레이시오", image: "images/drratio.png" },
-  { name: "미샤", image: "images/misha.png" },
-  { name: "청작", image: "images/qingque.png" },
-  { name: "부현", image: "images/fuxuan.png" },
-  { name: "백주", image: "images/baiheng.png" },
-  { name: "케리드라", image: "images/cerydra.png" },
-  { name: "히실렌스", image: "images/hysilens.png" },
-  { name: "갤러거", image: "images/gallagher.png" },
-  { name: "아젠티", image: "images/argenti.png" },
-  { name: "아글라이아", image: "images/aglaea.png" },
-  { name: "아키비리", image: "images/akivili.png" },
-  { name: "아낙사", image: "images/anaxa.png" },
-  { name: "아처", image: "images/archer.png" },
-  { name: "아를란", image: "images/arlan.png" },
-  { name: "애쉬베일", image: "images/ashveil.png" },
-  { name: "아스타", image: "images/asta.png" },
-  { name: "백로", image: "images/bailu.png" },
-  { name: "블랙 스완", image: "images/blackswan.png" },
-  { name: "부트힐", image: "images/boothill.png" },
-  { name: "브로냐", image: "images/bronya.png" },
-  { name: "카일루스", image: "images/caelus.png" },
-  { name: "채이", image: "images/caiyi.png" },
-  { name: "카스토리스", image: "images/castorice.png" },
-  { name: "사이퍼", image: "images/cipher.png" },
-  { name: "클라라", image: "images/clara.png" },
-  { name: "쿠쿠리아", image: "images/cocolia.png" },
-  { name: "키레네", image: "images/cyrene.png" },
-  { name: "달리아", image: "images/dahlia.png" },
-  { name: "단풍", image: "images/danfeng.png" },
-  { name: "에바네시아", image: "images/evaneskia.png" },
-  { name: "에버나이트", image: "images/evernight.png" },
-  { name: "팔콘 아문센", image: "images/falcon.png" },
-  { name: "비소", image: "images/feixiao.png" },
-  { name: "길가메시", image: "images/gilgamesh.png" },
-  { name: "망귀인", image: "images/fugue.png" },
-  { name: "게파드", image: "images/gepard.png" },
-  { name: "고퍼우드", image: "images/gopherwood.png" },
-  { name: "계네빈", image: "images/guinaifen.png" },
-  { name: "한아", image: "images/hanya.png" },
-  { name: "히메코", image: "images/himeko.png" },
-  { name: "후크", image: "images/hook.png" },
-  { name: "곽향", image: "images/huohuo.png" },
-  { name: "히아킨", image: "images/hyacine.png" },
-  { name: "제이드", image: "images/jade.png" },
-  { name: "초구", image: "images/jiaoqiu.png" },
-  { name: "경원", image: "images/jingyuan.png" },
-  { name: "영사", image: "images/lingsha.png" },
-  { name: "쿠치바", image: "images/kuchiba.png" },
-  { name: "루카", image: "images/luka.png" },
-  { name: "나찰", image: "images/luocha.png" },
-  { name: "리고스", image: "images/lygus.png" },
-  { name: "링스", image: "images/lynx.png" },
-  { name: "미하일", image: "images/mikhail.png" },
-  { name: "맥택", image: "images/moze.png" },
-  { name: "Mr. 레카", image: "images/mrreca.png" },
-  { name: "마이데이", image: "images/mydei.png" },
-  { name: "나누크", image: "images/nanook.png" },
-  { name: "나타샤", image: "images/natasha.png" },
-  { name: "펄", image: "images/pearl.png" },
-  { name: "페라", image: "images/pela.png" },
-  { name: "파이논", image: "images/phainon.png" },
-  { name: "폴리시아", image: "images/polyxia.png" },
-  { name: "폼폼", image: "images/pompom.png" },
-  { name: "토오사카 린", image: "images/rin.png" },
-  { name: "라파", image: "images/rappa.png" },
-  { name: "완·매", image: "images/ruanmei.png" },
-  { name: "세이버", image: "images/saber.png" },
-  { name: "삼포", image: "images/sampo.png" },
-  { name: "스크루룸", image: "images/screwllum.png" },
-  { name: "제레", image: "images/selee.png" },
-  { name: "서벌", image: "images/serval.png" },
-  { name: "은랑", image: "images/silverwolf.png" },
-  { name: "시오반", image: "images/siobhan.png" },
-  { name: "스파클", image: "images/sparkle.png" },
-  { name: "스파키", image: "images/sparxie.png" },
-  { name: "스텔레", image: "images/stelle.png" },
-  { name: "스티븐 로이드", image: "images/stephen.png" },
-  { name: "소상", image: "images/sushang.png" },
-  { name: "스바로그", image: "images/svarog.png" },
-  { name: "꼬리", image: "images/tail.png" },
-  { name: "더 헤르타", image: "images/theherta.png" },
-  { name: "토파즈", image: "images/topaz.png" },
-  { name: "트리비", image: "images/tribbie.png" },
-  { name: "웰트", image: "images/welt.png" },
-  { name: "설의", image: "images/xueyi.png" },
-  { name: "연경", image: "images/yanqing.png" },
-  { name: "효광", image: "images/yaoguang.png" },
-  { name: "응성", image: "images/yingxing.png" },
-  { name: "어공", image: "images/yukong.png" },
-  { name: "운리", image: "images/yunli.png" },
-  { name: "아하", image: "images/aha.png" },
-  { name: "아삿 프라마드", image: "images/asat.png" },
-  { name: "아집", image: "images/isee.png" },
-  { name: "나힐럭스", image: "images/nihilux.png" },
-  { name: "실향객", image: "images/hearthlorn.png" },
-  { name: "아집", image: "images/isee.png" },
+  { name: "Mar 7th", image: "images/mar7th.png", regions: ["은하"], factions: ["은하열차"] },
+  { name: "단항", image: "images/danheng1.png", regions: ["은하"], factions: ["은하열차"] },
+  { name: "카프카", image: "images/kafka.png", regions: ["은하"], factions: ["스텔라론 헌터"] },
+  { name: "블레이드", image: "images/blade.png", regions: ["은하"], factions: ["스텔라론 헌터"] },
+  { name: "경류", image: "images/jingliu.png", regions: ["선주 연맹"], factions: ["구름 위 5전사"] },
+  { name: "선데이", image: "images/sunday.png", regions: ["페나코니"], factions: ["은하열차", "가족"] },
+  { name: "로빈", image: "images/robin.png", regions: ["페나코니"], factions: ["가족"] },
+  { name: "아케론", image: "images/acheron.png", regions: ["페나코니"], factions: ["갤럭시 레인저"] },
+  { name: "반디", image: "images/firefly.png", regions: ["페나코니"], factions: ["스텔라론 헌터"] },
+  { name: "어벤츄린", image: "images/aventurine.png", regions: ["페나코니"], factions: ["스타피스 컴퍼니"] },
+  { name: "Dr. 레이시오", image: "images/drratio.png", regions: ["은하"], factions: ["지식학회"] },
+  { name: "미샤", image: "images/misha.png", regions: ["페나코니"], factions: ["가족"] },
+  { name: "청작", image: "images/qingque.png", regions: ["선주 연맹"], factions: [] },
+  { name: "부현", image: "images/fuxuan.png", regions: ["선주 연맹"], factions: [] },
+  { name: "백주", image: "images/baiheng.png", regions: ["선주 연맹"], factions: ["구름 위 5전사"] },
+  { name: "케리드라", image: "images/cerydra.png", regions: ["앰포리어스"], factions: ["황금의 후예"] },
+  { name: "히실렌스", image: "images/hysilens.png", regions: ["앰포리어스"], factions: ["황금의 후예"] },
+  { name: "갤러거", image: "images/gallagher.png", regions: ["페나코니"], factions: ["가족"] },
+  { name: "아젠티", image: "images/argenti.png", regions: ["은하"], factions: [] },
+  { name: "아글라이아", image: "images/aglaea.png", regions: ["앰포리어스"], factions: ["황금의 후예"] },
+  { name: "아키비리", image: "images/akivili.png", regions: ["은하"], factions: ["은하열차", "에이언즈"] },
+  { name: "아낙사", image: "images/anaxa.png", regions: ["앰포리어스"], factions: ["황금의 후예"] },
+  { name: "아처", image: "images/archer.png", regions: ["이세계"], factions: [] },
+  { name: "아를란", image: "images/arlan.png", regions: ["우주정거장 헤르타"], factions: [] },
+  { name: "애쉬베일", image: "images/ashveil.png", regions: ["이상 낙원"], factions: ["갤럭시 레인저"] },
+  { name: "아스타", image: "images/asta.png", regions: ["우주정거장 헤르타"], factions: [] },
+  { name: "백로", image: "images/bailu.png", regions: ["선주 연맹"], factions: [] },
+  { name: "블랙 스완", image: "images/blackswan.png", regions: ["페나코니"], factions: ["기억의 정원"] },
+  { name: "부트힐", image: "images/boothill.png", regions: ["페나코니"], factions: ["갤럭시 레인저"] },
+  { name: "브로냐", image: "images/bronya.png", regions: ["야릴로-VI"], factions: [] },
+  { name: "카일루스", image: "images/caelus.png", regions: ["은하"], factions: ["은하열차", "스텔라론 헌터"] },
+  { name: "채이", image: "images/caiyi.png", regions: ["선주 연맹"], factions: ["NPC"] },
+  { name: "카스토리스", image: "images/castorice.png", regions: ["앰포리어스"], factions: ["황금의 후예"] },
+  { name: "사이퍼", image: "images/cipher.png", regions: ["앰포리어스"], factions: ["황금의 후예"] },
+  { name: "클라라", image: "images/clara.png", regions: ["야릴로-VI"], factions: [] },
+  { name: "쿠쿠리아", image: "images/cocolia.png", regions: ["야릴로-VI"], factions: ["NPC"] },
+  { name: "키레네", image: "images/cyrene.png", regions: ["앰포리어스"], factions: ["에이언즈", "황금의 후예"] },
+  { name: "달리아", image: "images/dahlia.png", regions: ["페나코니"], factions: [] },
+  { name: "단풍", image: "images/danfeng.png", regions: ["선주 연맹"], factions: ["구름 위 5전사"] },
+  { name: "에바네시아", image: "images/evaneskia.png", regions: ["이상 낙원"], factions: [] },
+  { name: "에버나이트", image: "images/evernight.png", regions: ["앰포리어스"], factions: ["은하열차"] },
+  { name: "팔콘 아문센", image: "images/falcon.png", regions: ["은하"], factions: ["은하열차"] },
+  { name: "비소", image: "images/feixiao.png", regions: ["선주 연맹"], factions: ["천궁의 사도"] },
+  { name: "길가메시", image: "images/gilgamesh.png", regions: ["이세계"], factions: [] },
+  { name: "망귀인", image: "images/fugue.png", regions: ["은하"], factions: [] },
+  { name: "게파드", image: "images/gepard.png", regions: ["야릴로-VI"], factions: [] },
+  { name: "고퍼우드", image: "images/gopherwood.png", regions: ["페나코니"], factions: ["가족", "NPC"] },
+  { name: "계네빈", image: "images/guinaifen.png", regions: ["선주 연맹"], factions: [] },
+  { name: "한아", image: "images/hanya.png", regions: ["선주 연맹"], factions: [] },
+  { name: "히메코", image: "images/himeko.png", regions: ["은하"], factions: ["은하열차"] },
+  { name: "후크", image: "images/hook.png", regions: ["야릴로-VI"], factions: [] },
+  { name: "곽향", image: "images/huohuo.png", regions: ["선주 연맹"], factions: [] },
+  { name: "히아킨", image: "images/hyacine.png", regions: ["앰포리어스"], factions: [] },
+  { name: "제이드", image: "images/jade.png", regions: ["페나코니"], factions: ["스타피스 컴퍼니"] },
+  { name: "초구", image: "images/jiaoqiu.png", regions: ["선주 연맹"], factions: [] },
+  { name: "경원", image: "images/jingyuan.png", regions: ["선주 연맹"], factions: ["천궁의 사도"] },
+  { name: "영사", image: "images/lingsha.png", regions: ["선주 연맹"], factions: [] },
+  { name: "쿠치바", image: "images/kuchiba.png", regions: ["이상 낙원"], factions: ["NPC"] },
+  { name: "루카", image: "images/luka.png", regions: ["야릴로-VI"], factions: [] },
+  { name: "나찰", image: "images/luocha.png", regions: ["은하"], factions: [] },
+  { name: "리고스", image: "images/lygus.png", regions: ["앰포리어스"], factions: ["지니어스 클럽", "NPC"] },
+  { name: "링스", image: "images/lynx.png", regions: ["야릴로-VI"], factions: [] },
+  { name: "미하일", image: "images/mikhail.png", regions: ["페나코니"], factions: ["은하열차", "NPC"] },
+  { name: "맥택", image: "images/moze.png", regions: ["선주 연맹"], factions: [] },
+  { name: "Mr. 레카", image: "images/mrreca.png", regions: ["페나코니"], factions: ["기억의 정원", "NPC"] },
+  { name: "마이데이", image: "images/mydei.png", regions: ["앰포리어스"], factions: ["황금의 후예"] },
+  { name: "나누크", image: "images/nanook.png", regions: ["은하"], factions: ["에이언즈", "NPC"] },
+  { name: "나타샤", image: "images/natasha.png", regions: ["야릴로-VI"], factions: [] },
+  { name: "펄", image: "images/pearl.png", regions: ["이상 낙원"], factions: ["스타피스 컴퍼니"] },
+  { name: "페라", image: "images/pela.png", regions: ["야릴로-VI"], factions: [] },
+  { name: "파이논", image: "images/phainon.png", regions: ["앰포리어스"], factions: ["황금의 후예"] },
+  { name: "폴리시아", image: "images/polyxia.png", regions: ["앰포리어스"], factions: ["황금의 후예", "NPC"] },
+  { name: "폼폼", image: "images/pompom.png", regions: ["은하"], factions: ["은하열차"] },
+  { name: "토오사카 린", image: "images/rin.png", regions: ["이세계"], factions: [] },
+  { name: "라파", image: "images/rappa.png", regions: ["페나코니"], factions: ["갤럭시 레인저"] },
+  { name: "완·매", image: "images/ruanmei.png", regions: ["선주 연맹"], factions: ["지니어스 클럽"] },
+  { name: "세이버", image: "images/saber.png", regions: ["이세계"], factions: [] },
+  { name: "삼포", image: "images/sampo.png", regions: ["야릴로-VI"], factions: ["가면의 우인"] },
+  { name: "스크루룸", image: "images/screwllum.png", regions: ["은하"], factions: ["지니어스 클럽"] },
+  { name: "제레", image: "images/selee.png", regions: ["야릴로-VI"], factions: [] },
+  { name: "서벌", image: "images/serval.png", regions: ["야릴로-VI"], factions: [] },
+  { name: "은랑", image: "images/silverwolf.png", regions: ["은하"], factions: ["스텔라론 헌터"] },
+  { name: "시오반", image: "images/siobhan.png", regions: ["페나코니"], factions: ["가족", "NPC"] },
+  { name: "스파클", image: "images/sparkle.png", regions: ["페나코니"], factions: ["가면의 우인"] },
+  { name: "스파키", image: "images/sparxie.png", regions: ["이상 낙원"], factions: ["가면의 우인"] },
+  { name: "스텔레", image: "images/stelle.png", regions: ["은하"], factions: ["은하열차", "스텔라론 헌터"] },
+  { name: "스티븐 로이드", image: "images/stephen.png", regions: ["은하"], factions: ["지니어스 클럽", "NPC"] },
+  { name: "소상", image: "images/sushang.png", regions: ["선주 연맹"], factions: [] },
+  { name: "스바로그", image: "images/svarog.png", regions: ["야릴로-VI"], factions: ["NPC"] },
+  { name: "꼬리", image: "images/tail.png", regions: ["선주 연맹"], factions: ["NPC"] },
+  { name: "더 헤르타", image: "images/theherta.png", regions: ["우주정거장 헤르타"], factions: ["지니어스 클럽"] },
+  { name: "토파즈", image: "images/topaz.png", regions: ["야릴로-VI"], factions: ["스타피스 컴퍼니"] },
+  { name: "트리비", image: "images/tribbie.png", regions: ["앰포리어스"], factions: ["황금의 후예"] },
+  { name: "웰트", image: "images/welt.png", regions: ["은하"], factions: ["은하열차"] },
+  { name: "설의", image: "images/xueyi.png", regions: ["선주 연맹"], factions: [] },
+  { name: "연경", image: "images/yanqing.png", regions: ["선주 연맹"], factions: [] },
+  { name: "효광", image: "images/yaoguang.png", regions: ["선주 연맹"], factions: ["천궁의 사도"] },
+  { name: "응성", image: "images/yingxing.png", regions: ["선주 연맹"], factions: ["구름 위 5전사"] },
+  { name: "어공", image: "images/yukong.png", regions: ["선주 연맹"], factions: [] },
+  { name: "운리", image: "images/yunli.png", regions: ["선주 연맹"], factions: [] },
+  { name: "아하", image: "images/aha.png", regions: ["이상 낙원"], factions: ["에이언즈", "가면의 우인"] },
+  { name: "아삿 프라마드", image: "images/asat.png", regions: ["이상 낙원"], factions: ["에이언즈", "절멸대군", "NPC"] },
+  { name: "아집", image: "images/isee.png", regions: ["은하"], factions: ["은하열차", "NPC"] },
+  { name: "나힐럭스", image: "images/nihilux.png", regions: ["이상 낙원"], factions: ["스타피스 컴퍼니"] },
+  { name: "실향객", image: "images/hearthlorn.png", regions: ["무명계"], factions: [] },
+  { name: "미착", image: "images/enroute.png", regions: ["은하"], factions: ["가면의 우인", "NPC"] },
+  { name: "현전", image: "images/xuanquan.png", regions: ["선주 연맹", "무명계"], factions: ["천궁의 사도"] },
+  { name: "옵시디언", image: "images/hearthlorn.png", regions: ["무명계"], factions: ["스타피스 컴퍼니"] },
+  { name: "베르타 3세", image: "images/berta3.png", regions: ["무명계"], factions: [] },
+  { name: "실향객", image: "images/hearthlorn.png", regions: ["무명계"], factions: [] },
+  { name: "히메코·노바", image: "images/hinova.png", regions: ["은하"], factions: ["은하열차"] },
+  { name: "로빈·서머레토", image: "images/surobin.png", regions: ["아스트로폴리스"], factions: ["가족"] },
+  { name: "천야·블레이드", image: "images/morblade.png", regions: ["이상낙원"], factions: ["스텔라론 헌터"] },
+  { name: "어벤츄린·웨이브", image: "images/waventurine.png", regions: ["아스트로폴리스"], factions: ["스타피스 컴퍼니"] },
+  { name: "은랑 LV.999", image: "images/silverwolf999.png", regions: ["이상낙원"], factions: ["스텔라론 헌터"] },
+  { name: "정운", image: "images/tingyun.png", regions: ["무명계"], factions: [] },
+  { name: "헤르타", image: "images/herta.png", regions: ["우주정거장 헤르타"], factions: ["지니어스 클럽"] },
+  { name: "반디·끝빛", image: "images/firefly2.png", regions: ["무명계"], factions: ["스텔라론 헌터"] },
+  { name: "아우", image: "images/au.png", regions: ["은하"], factions: [] },
+  { name: "시페", image: "images/xipe.png", regions: ["은하"], factions: ["에이언즈"] },
+  { name: "아하", image: "images/realaha.png", regions: ["은하"], factions: ["에이언즈"] },
+  { name: "란", image: "images/lan.png", regions: ["은하"], factions: ["에이언즈"] },
+  { name: "약사", image: "images/yaoshi.png", regions: ["은하"], factions: ["에이언즈"] },
+  { name: "에나", image: "images/ena.png", regions: ["은하"], factions: ["에이언즈"] },
   
+
 ].map((character, i) => ({
   id: "c" + i,
   name: character.name,
   image: character.image,
-  regions: [],
-  factions: []
+  regions: character.regions || [],
+  factions: character.factions || []
 }));
 
 
@@ -919,6 +1007,8 @@ const regions = [
   "페나코니",
   "앰포리어스",
   "이상 낙원",
+  "아스트로폴리스",
+  "무명계",
   "은하",
   "이세계"
 ];
@@ -927,10 +1017,17 @@ const factions = [
   "은하열차",
   "스텔라론 헌터",
   "스타피스 컴퍼니",
+  "지니어스 클럽",
+  "지식학회",
+  "가족",
+  "기억의 정원",
   "천궁의 사도",
-  "선주 연맹",
-  "구름 위 오전사",
+  "가면의 우인",
+  "절멸대군",
+  "구름 위 5전사",
+  "황금의 후예",
   "갤럭시 레인저",
+  "에이언즈",
   "NPC"
 ];
 
@@ -987,7 +1084,16 @@ filteredCharacters.forEach(character => {
 
     item.innerHTML = `
       <div class="avatar">
-        ${character.image ? `<img src="${character.image}">` : "✦"}
+        ${character.image ? `
+          <img
+            src="${character.image}"
+            style="
+              --image-scale: ${character.imageScale || 1};
+              --image-offset-x: ${character.imageOffsetX || 0}px;
+              --image-offset-y: ${character.imageOffsetY || 0}px;
+            "
+          >
+        ` : "✦"}
       </div>
       ${character.name}
     `;
@@ -1167,6 +1273,22 @@ document.getElementById("newImage").addEventListener("change", function() {
   reader.readAsDataURL(file);
 });
 
+function updateImagePreview() {
+  const previewImg = document.getElementById("previewImg");
+
+  const scale = document.getElementById("imageScale").value;
+  const offsetX = document.getElementById("imageOffsetX").value;
+  const offsetY = document.getElementById("imageOffsetY").value;
+
+  previewImg.style.setProperty("--image-scale", scale);
+  previewImg.style.setProperty("--image-offset-x", offsetX + "px");
+  previewImg.style.setProperty("--image-offset-y", offsetY + "px");
+}
+
+["imageScale", "imageOffsetX", "imageOffsetY"].forEach(id => {
+  document.getElementById(id).addEventListener("input", updateImagePreview);
+});
+
 function removeSelectedImage() {
   const input = document.getElementById("newImage");
   const preview = document.getElementById("imagePreview");
@@ -1191,7 +1313,10 @@ function addCharacter() {
       id: "c" + nextId++,
       name,
       image,
-      custom: true
+      custom: true,
+      imageScale: Number(document.getElementById("imageScale").value),
+      imageOffsetX: Number(document.getElementById("imageOffsetX").value),
+      imageOffsetY: Number(document.getElementById("imageOffsetY").value)
     });
 
     input.value = "";
@@ -1300,7 +1425,16 @@ function render() {
 
     element.innerHTML = `
       <div class="avatar">
-        ${character.image ? `<img src="${character.image}">` : "✦"}
+        ${character.image ? `
+          <img
+            src="${character.image}"
+            style="
+              --image-scale: ${character.imageScale || 1};
+              --image-offset-x: ${character.imageOffsetX || 0}px;
+              --image-offset-y: ${character.imageOffsetY || 0}px;
+            "
+         >
+        ` : "✦"}
       </div>
       <button class="delete-node" type="button">×</button>
     `;
@@ -1510,7 +1644,7 @@ function renderEdges() {
     );
 
     // 캐릭터 초상화 반지름
-    const radius = 40;
+    const radius = 30;
 
     const arrowGap = 8;
 
@@ -1673,7 +1807,7 @@ function renderRelationshipPanel() {
 
   } else {
     const addButton = document.createElement("button");
-    addButton.textContent = "무방향 관계 추가";
+    addButton.textContent = "관계 추가";
     addButton.style.width = "100%";
 
     addButton.onclick = () => {
@@ -2134,7 +2268,7 @@ if (window.innerWidth <= 768) {
 
 
 // 추가할 캐릭들 리스트
-// 우별, 월연, 현전, 베르타, 옵시디언, 오팔, 불훔자, 미착, 아우
+
 
 // 이스터에그
 // 아집 미착 아삿 연결 시 4.7 마지막 장면
@@ -2142,8 +2276,6 @@ if (window.innerWidth <= 768) {
 // 더르타 리고스 연결 시 누가 발언권을 줬지 선배
 
 // 고쳐야 할 점들
-// 태블릿에서는 컴퓨터처럼 작동해서 사용 불가
-// 사진 추가할 떄 원을 본인이 맞춰서 등록하는 기능
 
 </script>
 </body>
